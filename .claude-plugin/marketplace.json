@@ -5,8 +5,8 @@
     "email": "29712567+johnisanerd@users.noreply.github.com"
   },
   "metadata": {
-    "description": "Check and track Yandex keyword rankings by region with the Apify Yandex Search per-result Actor.",
-    "version": "1.0.0"
+    "description": "Check and track Yandex keyword rankings by region with the Apify Scrape Yandex Actor.",
+    "version": "1.1.0"
   },
   "plugins": [
     {
@@ -16,7 +16,7 @@
       "description": "Check where a domain ranks on Yandex for a keyword in a chosen domain, language, and lr region, then log positions over time for a rank history.",
       "keywords": ["apify", "yandex", "rank-tracker", "rank-checker", "seo", "serp", "russia", "mcp", "claude"],
       "category": "data-extraction",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   ]
 }

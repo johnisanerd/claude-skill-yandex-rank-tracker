@@ -1,17 +1,17 @@
-# Gotchas: Yandex rank tracker (johnvc/yandex-scrape-yandex-search-results-at-scale---per-result)
+# Gotchas: Yandex rank tracker (johnvc/Scrape-Yandex)
 
 Cost guardrails, error recovery, and input quirks for rank tracking. The agent reads this on demand when building inputs, sizing a tracking schedule, or when a run fails.
 
 ## Cost guardrails
 
-Pricing model: pay per result, where one result means one dataset item. At the time of writing, about $0.015 per dataset item plus a start fee of about $0.00001 per run. Volume tiers on the Store card lower the per-item price. Confirm the live price with `apify actors info "johnvc/yandex-scrape-yandex-search-results-at-scale---per-result" --json --user-agent apify-awesome-skills/apify-yandex-rank-tracker 2>/dev/null` (look at `pricingInfo`), or on the Store card.
+Pricing model: pay per event. At the time of writing, on the free plan: a setup fee of about $0.08 per run, charged only once the first page is delivered, plus about $0.05 per page of results. One page fee covers every result type you turned on for that page, so ads or a knowledge graph do not add to the bill. Paid plans pay less (Bronze about $0.07 setup and $0.035 per page). A run that returns nothing is not charged. Confirm the live price with `apify actors info "johnvc/Scrape-Yandex" --json --user-agent apify-awesome-skills/apify-yandex-rank-tracker 2>/dev/null` (look at `pricingInfo`), or on the Store card.
 
-One item is one page of one result type. For an organic-only rank check, items equal pages.
+One keyword is one run, so each tracked keyword pays one setup fee plus one fee per page. Free-plan figures:
 
-- One keyword, one page: 1 item, about $0.015.
-- One keyword, three pages deep: 3 items, about $0.05.
-- 20 keywords weekly at one page each: 20 items per run, about $0.30 per run and roughly $1.30 a month.
-- 100 keywords daily at one page each: 100 items a day, about $1.50 a day. Confirm before scheduling.
+- One keyword, one page: about $0.13.
+- One keyword, three pages deep: about $0.23.
+- 20 keywords weekly at one page each: about $2.60 a week, roughly $11 a month.
+- 100 keywords daily at one page each: about $13 a day. Confirm before scheduling.
 
 Suggested confirmation thresholds:
 
@@ -21,7 +21,7 @@ Suggested confirmation thresholds:
 
 Cheap habits that matter here:
 
-- Turn off every result type except organic. Ads, knowledge graph, inline images, inline videos, and the dedicated Images and Videos verticals each add billable items per page and none of them answer a rank question.
+- Turn off every result type except organic. Ads, knowledge graph, inline images, inline videos, and the dedicated Images and Videos verticals do not answer a rank question, and the Images and Videos verticals run extra searches.
 - Keep `max_pages` at 1 unless the site is genuinely missing from page one.
 - Re-read an existing dataset with `apify datasets get-items` instead of re-running the Actor. Reading a dataset is free.
 
@@ -33,7 +33,7 @@ Cheap habits that matter here:
 | Results in the wrong language | `lr` set without matching `lang` and domain | Set `yandex_domain`, `lang`, and `lr` together. |
 | Fewer pages than `max_pages` | Yandex ran out of results | Expected. Check `pagination_limit_reached` and `pages_processed` on the item. |
 | Empty dataset | Query returns nothing on that domain and region | Broaden the keyword and check it manually on the chosen `yandex_domain`. |
-| Item with an `error` flag and empty arrays | Run started with no paid dataset items available | Add funds or raise the run budget, then retry. |
+| Run stops early with a charge-limit message | The run's spending limit cannot cover the setup fee plus one page | Raise the run's maximum charge or add funds, then retry. |
 | Positions differ between two same-day runs | Normal SERP movement | Compare `search_location`, `search_language`, and `search_timestamp` before calling it a ranking change. |
 
 ## Actor-specific notes
